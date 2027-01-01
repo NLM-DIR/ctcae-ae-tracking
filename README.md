@@ -3,23 +3,17 @@
 **Yao Ge, James L. Gulley, Charalampos S. Floudas, and Zhiyong Lu**  
 Accepted for publication in the *Journal of the American Medical Informatics Association* (JAMIA)
 
-[Workflow](#workflow) · [Visit example](#visit-example) · [Study results](#study-results) · [Getting started](#getting-started) · [Citation](#citation)
+[Workflow](#workflow) · [Visit example](#visit-example) · [Study results](#study-results) · [Supplementary figures](#supplementary-figures) · [Getting started](#getting-started) · [Citation](#citation)
 
-When fatigue appears in three successive notes, does it represent one ongoing event or a recurrence? This workflow combines clinical notes and laboratory results into a **patient-level timeline of adverse events (AEs)** for clinician review.
+When the same symptom appears at successive visits, does it represent one ongoing event or a recurrence? This workflow combines clinical notes and laboratory results into a **patient-level timeline of adverse events (AEs)** for clinician review.
 
 In a retrospective evaluation across three oncology trials, GPT-5 and fine-tuned MedCPT detected **819 of 948 reference events (86.39% Top-3 recall)**. A clinical reviewer found supporting evidence for **172 of 195 classifiable entries** in a random sample of 10 patients. Of those 172 entries, 91 needed corrections.
 
 ## Workflow
 
-```mermaid
-flowchart LR
-    N["Clinical notes"] --> E["GPT-5 extraction"]
-    L["Laboratory results"] --> E
-    E --> F["Baseline filter"]
-    B["Pretreatment events"] --> F
-    F --> M["CTCAE mapping and grading"]
-    M --> T["Patient timeline for review"]
-```
+[![Panel A shows manual AE assessment. Panel B follows clinical notes, laboratory panels, and baseline findings through extraction, CTCAE mapping, timeline consolidation, and clinician review.](figures/jamia/figure-1-workflow.png)](figures/jamia/figure-1-workflow.png)
+
+**Figure 1.** Comparison of AE assessment workflows in oncology clinical trials. Panel A shows the conventional manual workflow. Panel B shows the proposed AI-assisted workflow.
 
 1. **Extract candidates.** GPT-5 used separate zero-shot prompts for clinical notes and laboratory panels. The workflow validated each structured response before processing the candidates.
 2. **Check the pretreatment baseline.** The workflow looks for an exact term match on the patient's baseline list after trimming whitespace and normalizing case. If both grades are numeric, only a higher grade passes this check for a matched term.
@@ -28,6 +22,13 @@ flowchart LR
 5. **Update the timeline.** Repeated mentions of the same normalized term continue an unresolved episode. A later mention after documented resolution starts a new episode. An earlier explicit onset can revise the recorded start date.
 
 ## Visit example
+
+[![Diarrhea and anemia across weeks 9, 15, and 21. The timeline combines physician and nurse notes, hemoglobin values, transfusion information, and the consolidated AE record.](figures/jamia/figure-2-timeline.png)](figures/jamia/figure-2-timeline.png)
+
+**Figure 2.** Longitudinal tracking of diarrhea and anemia in a de-identified case from the study. The consolidated record covers selected visits through week 21.
+
+<details>
+<summary>Additional synthetic example of resolution and recurrence</summary>
 
 In this fictional case, the source notes supply the fatigue grades. The dates show when each episode begins and ends.
 
@@ -41,6 +42,8 @@ In this fictional case, the source notes supply the fatigue grades. The dates sh
 | Day 42 | Grade 2, returned on Day 40 | Open episode 2 with onset on Day 40. |
 
 The result is **two episodes**. The first begins on the date of worsening, two days before the note that documents it. In the study, the note date served as an estimate when no onset date could be inferred.
+
+</details>
 
 ## Study results
 
@@ -73,6 +76,12 @@ The 149 records with immune-related annotations contained **no positive referenc
 
 </details>
 
+### Patient-level recall
+
+[![Four panels show per-patient Top-3 recall, proportions of patients with recall at least 80% or at most 50%, and recall versus documentation volume.](figures/jamia/figure-3-patient-recall.png)](figures/jamia/figure-3-patient-recall.png)
+
+**Figure 3.** Patient-level recall distributions, high- and low-recall case frequencies, and documentation dependency of end-to-end AE extraction under the final fine-tuned MedCPT configuration.
+
 ### Manual review
 
 A clinical reviewer assessed all 196 generated entries for 10 randomly selected patients. The reviewer accepted 81 unchanged, modified 91, rejected 23, and could not classify one. Corrections commonly concerned dates, term selection, episode consolidation, and attribution.
@@ -81,6 +90,44 @@ A clinical reviewer assessed all 196 generated entries for 10 randomly selected 
 
 The evaluation was retrospective and limited to three oncology trials at one institution. It did not establish time savings, performance in other settings, or readiness for autonomous reporting.
 
+## Supplementary figures
+
+<details>
+<summary>Figure S1 · Trial cohorts and documentation volume</summary>
+
+[![Counts of patients, physician notes, research nurse notes, laboratory records, and reference AEs by trial, with per-patient means.](figures/jamia/figure-s1-cohort.png)](figures/jamia/figure-s1-cohort.png)
+
+**Figure S1.** Distribution of patients, clinical documentation, and adverse event burden across three oncology trials.
+
+</details>
+
+<details>
+<summary>Figure S2 · Clinical note extraction prompt</summary>
+
+[![Clinical note prompt with instructions for the patient identifier, AE term, grade, attribution, dates, immune-related status, and seriousness.](figures/jamia/figure-s2-note-prompt.png)](figures/jamia/figure-s2-note-prompt.png)
+
+**Figure S2.** Prompt design for extracting adverse events from clinical notes.
+
+</details>
+
+<details>
+<summary>Figure S3 · Laboratory extraction prompt</summary>
+
+[![Laboratory prompt with instructions on directional changes in blood counts, terminology, grading, and the structured response.](figures/jamia/figure-s3-lab-prompt.png)](figures/jamia/figure-s3-lab-prompt.png)
+
+**Figure S3.** Prompt design for extracting adverse events from laboratory data.
+
+</details>
+
+<details>
+<summary>Figure S4 · CTCAE normalization errors</summary>
+
+[![Stacked bars distinguish errors within a system organ class from errors across classes for the confusion pairs in Table S1.](figures/jamia/figure-s4-ctcae-errors.jpg)](figures/jamia/figure-s4-ctcae-errors.jpg)
+
+**Figure S4.** Distribution of candidate-level CTCAE normalization errors from Table S1 across seven system organ classes (SOCs). Blue segments show cross-SOC errors and orange segments show within-SOC errors.
+
+</details>
+
 ## Getting started
 
 | Resource | Purpose |
@@ -88,7 +135,7 @@ The evaluation was retrospective and limited to three oncology trials at one ins
 | [Research scripts and setup notes](codes/) | Inspect the extraction variants, model paths, and patient history handling. |
 | [CTCAE v5.0 vocabulary](CTCAE_v5.0.csv) | Inspect the target terminology used for normalization. |
 | [Python dependencies](requirements.txt) | Review the packages before preparing a local environment. |
-| [Figures](figures/) | Browse the figures in the repository. |
+| [Figures from the paper](figures/jamia/) | Open the original Figures 1–3 and S1–S4 at full size. |
 
 To inspect the repository locally, start with a clean checkout.
 

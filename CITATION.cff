@@ -1,0 +1,29 @@
+cff-version: 1.2.0
+message: "If you use this workflow in your research, please cite the accompanying JAMIA article."
+type: software
+title: "AI-assisted Longitudinal Adverse Event Documentation Workflow in Oncology Clinical Trials"
+authors:
+  - family-names: Ge
+    given-names: Yao
+repository-code: "https://github.com/NLM-DIR/ctcae-ae-tracking"
+keywords:
+  - clinical natural language processing
+  - oncology clinical trials
+  - adverse event documentation
+  - CTCAE
+  - longitudinal tracking
+  - MedCPT
+preferred-citation:
+  type: article
+  title: "AI-assisted Longitudinal Adverse Event Documentation Workflow in Oncology Clinical Trials"
+  authors:
+    - family-names: Ge
+      given-names: Yao
+    - family-names: Gulley
+      given-names: James L.
+    - family-names: Floudas
+      given-names: Charalampos S.
+    - family-names: Lu
+      given-names: Zhiyong
+  journal: "Journal of the American Medical Informatics Association"
+  status: in-press
